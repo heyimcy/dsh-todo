@@ -1,0 +1,5 @@
+# Bundle patch: inserts this plugin's Host half into a profile's layer stack.
+# The visible panel itself is rendered by the Client half (`./client`).
+- insert:
+    - id: dsh-todo
+      name: 'dsh-todo'

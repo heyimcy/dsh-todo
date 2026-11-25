@@ -1,0 +1,16 @@
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Tooling
+node_modules/
+.pnpm-store/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Local scratch
+tmp/
+*.tgz

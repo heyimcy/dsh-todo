@@ -1,7 +1,7 @@
 {
   "name": "dsh-todo",
-  "version": "1.2.0",
-  "description": "A Todo panel for the DeepSeek Harness Web UI: tasks with P0/P1/P2 priority, an optional due date, and grouping by priority or by done state. · DeepSeek Harness 待办清单面板：优先级、截止日期与分组查看。",
+  "version": "1.2.1",
+  "description": "A Todo panel for the DeepSeek Harness Web UI: tasks with P0/P1/P2 priority, an optional due date, and a separate Completed view. · DeepSeek Harness 待办清单面板：优先级、截止日期，完成的事项收进「已完成」类目。",
   "license": "MIT",
   "type": "module",
   "keywords": [

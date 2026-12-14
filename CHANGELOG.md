@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-14
+
+### Added
+
+- A Completed tab that lists finished tasks, with a per-row delete button and
+  `Clear completed` at the bottom. The tab shows how many tasks it holds.
+
+### Changed
+
+- Completing a task now hides it from the active list instead of leaving a
+  struck-through row; finished work stays out of sight until you open the
+  Completed tab.
+- Tasks that were already completed stay in storage and simply appear under
+  Completed after the update.
+- The toolbar is now Active / Completed. The old All filter and the "By status"
+  grouping mode are gone, since done tasks live in their own tab; grouping is
+  None / By priority.
+
 ## [1.2.0] - 2026-11-25
 
 ### Added

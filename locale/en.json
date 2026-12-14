@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Todo list",
-    "description": "Adds a Todo panel to the sidebar: tasks with P0/P1/P2 priority and an optional due date, grouped by priority or by done state. Tasks are stored locally in this browser."
+    "description": "Adds a Todo panel to the sidebar: tasks with P0/P1/P2 priority and an optional due date. Completed tasks move to their own tab, where you can review or delete them. Tasks are stored locally in this browser."
   }
 }

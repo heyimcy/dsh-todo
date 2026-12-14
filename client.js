@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
     const TEXT_LIMIT = 2000
     /** Priority ladder, highest first. */
     const PRIORITY_IDS = ['p0', 'p1', 'p2']
-    /** Grouping modes: flat list, by priority, by done state. */
+    /** Grouping modes: flat list or grouped by priority. */
     const GROUP_MODES = ['none', 'priority', 'status']
 
     /** Visible copy. Every rendered string comes from here through `t`. */
@@ -42,7 +42,6 @@ window.__ModuleLoader__.load({
         title: '待办清单',
         add: '添加',
         addPlaceholder: '写下待办；回车添加，Shift + 回车换行',
-        filterAll: '全部',
         filterActive: '进行中',
         filterCompleted: '已完成',
         remaining: '剩余 {count} 项',
@@ -63,15 +62,13 @@ window.__ModuleLoader__.load({
         group: '分组',
         groupNone: '不分组',
         groupPriority: '按优先级',
-        groupStatus: '按状态',
         groupUnassigned: '未设优先级',
-        groupActive: '未完成',
-        groupDone: '已完成',
         overdue: '已逾期',
         dueToday: '今天到期',
         dueTomorrow: '明天到期',
-        emptyAllTitle: '还没有待办事项',
-        emptyAllHint: '在上方输入框写下第一件事。',
+        viewCompleted: '查看已完成（{count}）',
+        emptyNoTasksTitle: '还没有待办事项',
+        emptyNoTasksHint: '在上方输入框写下第一件事。',
         emptyActiveTitle: '没有进行中的事项',
         emptyActiveHint: '所有待办都已完成。',
         emptyCompletedTitle: '还没有完成的事项',
@@ -82,7 +79,6 @@ window.__ModuleLoader__.load({
         title: 'Todo list',
         add: 'Add',
         addPlaceholder: 'Add a task — Enter to add, Shift+Enter for a new line',
-        filterAll: 'All',
         filterActive: 'Active',
         filterCompleted: 'Completed',
         remaining: '{count} left',
@@ -103,15 +99,13 @@ window.__ModuleLoader__.load({
         group: 'Group',
         groupNone: 'None',
         groupPriority: 'By priority',
-        groupStatus: 'By status',
         groupUnassigned: 'No priority',
-        groupActive: 'Active',
-        groupDone: 'Completed',
         overdue: 'Overdue',
         dueToday: 'Due today',
         dueTomorrow: 'Due tomorrow',
-        emptyAllTitle: 'No tasks yet',
-        emptyAllHint: 'Add the first one above.',
+        viewCompleted: 'View completed ({count})',
+        emptyNoTasksTitle: 'No tasks yet',
+        emptyNoTasksHint: 'Add the first one above.',
         emptyActiveTitle: 'Nothing left to do',
         emptyActiveHint: 'Every task is completed.',
         emptyCompletedTitle: 'Nothing completed yet',
@@ -236,6 +230,7 @@ window.__ModuleLoader__.load({
       'color:var(--todo-faint);cursor:pointer;opacity:0;transition:opacity .12s;}',
       '.dsh-todo-item:hover .dsh-todo-remove,.dsh-todo-remove:focus-visible{opacity:1;}',
       '.dsh-todo-remove:hover{color:var(--todo-danger);background:var(--todo-hover);}',
+      '.dsh-todo-rowDone .dsh-todo-remove{opacity:.55;}',
 
       '.dsh-todo-details{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;',
       'padding:0 8px 10px 34px;}',
@@ -254,6 +249,10 @@ window.__ModuleLoader__.load({
       'padding:48px 20px;text-align:center;color:var(--todo-faint);}',
       '.dsh-todo-emptyTitle{margin:0;color:var(--todo-muted);font-size:14px;}',
       '.dsh-todo-emptyHint{margin:0;font-size:13px;}',
+      '.dsh-todo-emptyAction{height:30px;margin-top:10px;padding:0 14px;',
+      'border:.5px solid var(--todo-border);border-radius:15px;background:transparent;',
+      'color:var(--todo-muted);font:inherit;font-size:13px;cursor:pointer;}',
+      '.dsh-todo-emptyAction:hover{background:var(--todo-hover);color:var(--todo-text);}',
       '.dsh-todo-page :focus-visible{outline:2px solid var(--todo-focus);outline-offset:2px;}',
       '.dsh-todo-text:focus-visible{border-radius:4px;}',
       '.dsh-todo-input:focus-visible,.dsh-todo-edit:focus-visible,.dsh-todo-select:focus-visible,',
@@ -508,7 +507,7 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = React.useState('')
       const [draftPriority, setDraftPriority] = React.useState(null)
       const [draftDue, setDraftDue] = React.useState(null)
-      const [filter, setFilter] = React.useState('all')
+      const [filter, setFilter] = React.useState('active')
       const [grouping, setGrouping] = React.useState('none')
       const [editingId, setEditingId] = React.useState(null)
       const [editingText, setEditingText] = React.useState('')
@@ -539,8 +538,10 @@ window.__ModuleLoader__.load({
       }, [editingId])
 
       const today = todayIso()
-      const remaining = tasks.reduce((count, task) => (task.done ? count : count + 1), 0)
-      const completed = tasks.length - remaining
+      const activeTasks = tasks.filter((task) => !task.done)
+      const doneTasks = tasks.filter((task) => task.done)
+      const remaining = activeTasks.length
+      const completed = doneTasks.length
 
       const patchTask = (id, patch) => {
         setTasks((current) =>
@@ -625,24 +626,18 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const visible =
-        filter === 'active'
-          ? tasks.filter((task) => !task.done)
-          : filter === 'completed'
-            ? tasks.filter((task) => task.done)
-            : tasks
+      // Done tasks live in their own tab: checking a task takes it off the
+      // active list, and only the Completed view brings it back.
+      const visible = filter === 'completed' ? doneTasks : activeTasks
 
       const emptyCopy =
-        tasks.length === 0
-          ? { title: t('emptyAllTitle'), hint: t('emptyAllHint') }
-          : filter === 'active'
-            ? { title: t('emptyActiveTitle'), hint: t('emptyActiveHint') }
-            : filter === 'completed'
-              ? { title: t('emptyCompletedTitle'), hint: t('emptyCompletedHint') }
-              : { title: t('emptyAllTitle'), hint: t('emptyAllHint') }
+        filter === 'completed'
+          ? { title: t('emptyCompletedTitle'), hint: t('emptyCompletedHint') }
+          : tasks.length === 0
+            ? { title: t('emptyNoTasksTitle'), hint: t('emptyNoTasksHint') }
+            : { title: t('emptyActiveTitle'), hint: t('emptyActiveHint') }
 
       const filters = [
-        { id: 'all', label: t('filterAll'), count: tasks.length },
         { id: 'active', label: t('filterActive'), count: remaining },
         { id: 'completed', label: t('filterCompleted'), count: completed },
       ]
@@ -650,7 +645,6 @@ window.__ModuleLoader__.load({
       const groupModes = [
         { id: 'none', label: t('groupNone') },
         { id: 'priority', label: t('groupPriority') },
-        { id: 'status', label: t('groupStatus') },
       ]
 
       /** Sections of the current list; a flat list is one anonymous section. */
@@ -671,24 +665,9 @@ window.__ModuleLoader__.load({
                 },
               ])
               .filter((group) => group.tasks.length > 0)
-          : grouping === 'status'
-            ? [
-                {
-                  id: 'active',
-                  label: t('groupActive'),
-                  priority: null,
-                  tasks: visible.filter((task) => !task.done),
-                },
-                {
-                  id: 'done',
-                  label: t('groupDone'),
-                  priority: null,
-                  tasks: visible.filter((task) => task.done),
-                },
-              ].filter((group) => group.tasks.length > 0)
-            : visible.length === 0
-              ? []
-              : [{ id: 'all', label: null, priority: null, tasks: visible }]
+          : visible.length === 0
+            ? []
+            : [{ id: 'all', label: null, priority: null, tasks: visible }]
 
       const priorityOptions = [{ id: null, label: t('priorityNone') }].concat(
         PRIORITY_IDS.map((id) => ({ id, label: id.toUpperCase() }))
@@ -1026,7 +1005,18 @@ window.__ModuleLoader__.load({
                   'div',
                   { className: 'dsh-todo-empty' },
                   h('p', { className: 'dsh-todo-emptyTitle' }, emptyCopy.title),
-                  h('p', { className: 'dsh-todo-emptyHint' }, emptyCopy.hint)
+                  h('p', { className: 'dsh-todo-emptyHint' }, emptyCopy.hint),
+                  filter === 'active' && completed > 0
+                    ? h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'dsh-todo-emptyAction',
+                          onClick: () => setFilter('completed'),
+                        },
+                        t('viewCompleted', { count: completed })
+                      )
+                    : null
                 )
               : h(
                   'div',
@@ -1050,20 +1040,21 @@ window.__ModuleLoader__.load({
                     )
                   )
                 ),
-            h(
-              'div',
-              { className: 'dsh-todo-footer' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-todo-clear',
-                  disabled: completed === 0,
-                  onClick: clearCompleted,
-                },
-                t('clearCompleted')
-              )
-            )
+            filter === 'completed' && completed > 0
+              ? h(
+                  'div',
+                  { className: 'dsh-todo-footer' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-todo-clear',
+                      onClick: clearCompleted,
+                    },
+                    t('clearCompleted')
+                  )
+                )
+              : null
           )
         )
       )

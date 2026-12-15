@@ -6,8 +6,7 @@ A todo-list panel plugin for the [DeepSeek Harness](https://github.com/deepseek-
 
 It adds a checklist icon to the sidebar's global panel rail. Selecting it opens
 a Todo page in the central column, next to the conversation: multi-line tasks,
-P0/P1/P2 priority, an optional due date, and grouping by priority or by
-done state.
+P0/P1/P2 priority, an optional due date, and a separate Completed view.
 
 ## Features
 
@@ -19,9 +18,11 @@ done state.
   show `Due today`, `Due tomorrow` or `Overdue · Nov 20` in the active locale,
   computed against your local calendar day; overdue styling stops once a task
   is done.
-- **Grouping** — flat list, by priority (`P0 → P1 → P2 → no priority`), or by
-  done state (`active → completed`). Empty groups are hidden, and the
-  All / Active / Completed filter stacks on top of the grouping.
+- **Active / Completed views** — checking a task moves it out of the active
+  list instead of leaving a struck-through row. The Completed tab lists
+  finished work, where you can delete one task or clear them all.
+- **Grouping** — flat list or by priority (`P0 → P1 → P2 → no priority`).
+  Empty groups are hidden.
 - **Fast editing** — double-click a task (or focus it and press `Enter`/`F2`)
   to edit in place: `Enter` saves, `Shift+Enter` adds a line, `Esc` cancels.
   An IME-safe check keeps a Chinese/Japanese input method's `Enter` from
@@ -64,12 +65,13 @@ dsh plugin --profile web remove dsh-todo
 | Action | How |
 | --- | --- |
 | Add a task | Type in the box, `Enter`; `Shift+Enter` for a new line |
-| Complete a task | Click the circle on the left (or focus it and press `Space`) |
+| Complete a task | Click the circle on the left (or focus it and press `Space`). The task leaves the active list and moves to Completed |
+| Review finished work | Open the `Completed` tab; the `×` on a row deletes that task |
 | Edit the text | Double-click the task, or focus it and press `Enter` / `F2` |
 | Priority / due date | The `⋯` button on the row opens its details panel |
-| Group the list | `Group: None / By priority / By status` in the toolbar |
-| Remove | The `×` on the row (revealed on hover), or empty the text while editing |
-| Clear finished work | `Clear completed` at the bottom of the list |
+| Group the list | `Group: None / By priority` in the toolbar |
+| Remove | The `×` on the row (always visible for completed tasks, revealed on hover otherwise), or empty the text while editing |
+| Clear finished work | `Clear completed` at the bottom of the Completed tab |
 
 ## Data
 
